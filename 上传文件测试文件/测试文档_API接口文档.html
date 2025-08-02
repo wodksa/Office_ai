@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Office AI系统 API接口文档</title>
+    <style>
+        .code-block {
+            background-color: #f4f4f4;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+        .method-get { color: #28a745; font-weight: bold; }
+        .method-post { color: #007bff; font-weight: bold; }
+        .method-put { color: #ffc107; font-weight: bold; }
+        .method-delete { color: #dc3545; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Office AI系统 API接口文档</h1>
+    
+    <h2>文档信息</h2>
+    <p><strong>API版本：</strong>v1.0</p>
+    <p><strong>文档版本：</strong>1.2.0</p>
+    <p><strong>更新日期：</strong>2024年3月20日</p>
+    <p><strong>基础URL：</strong>https://api.office-ai.com/v1</p>
+    <p><strong>联系方式：</strong>api-support@office-ai.com</p>
+    
+    <h2>接口概览</h2>
+    <p>Office AI系统提供RESTful API接口，支持文档管理、AI对话、智能问答、知识图谱等核心功能。所有接口均采用JSON格式进行数据交换，支持HTTPS协议确保数据安全。</p>
+    
+    <h3>主要功能模块</h3>
+    <ul>
+        <li><strong>认证模块：</strong>用户登录、token管理、权限验证</li>
+        <li><strong>文件管理：</strong>文件上传、下载、删除、预览</li>
+        <li><strong>AI对话：</strong>智能对话、上下文管理、对话历史</li>
+        <li><strong>RAG智能问答：</strong>知识库检索、智能问答、相关度评分</li>
+        <li><strong>知识图谱：</strong>实体识别、关系抽取、图谱查询</li>
+    </ul>
+    
+    <h2>认证机制</h2>
+    
+    <h3>JWT Token认证</h3>
+    <p>系统采用JWT（JSON Web Token）进行身份认证。客户端需要在请求头中携带有效的token。</p>
+    
+    <div class="code-block">
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+    </div>
+    
+    <h3>登录接口</h3>
+    <p><span class="method-post">POST</span> <code>/auth/login</code></p>
+    
+    <h4>请求参数</h4>
+    <div class="code-block">
+{
+  "username": "user@example.com",
+  "password": "password123"
+}
+    </div>
+    
+    <h4>响应示例</h4>
+    <div class="code-block">
+{
+  "code": 200,
+  "message": "登录成功",
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "expires_in": 86400,
+    "user": {
+      "id": 1001,
+      "username": "user@example.com",
+      "name": "张三",
+      "role": "user"
+    }
+  }
+}
+    </div>
+    
+    <h3>Token刷新</h3>
+    <p><span class="method-post">POST</span> <code>/auth/refresh</code></p>
+    
+    <h4>请求头</h4>
+    <div class="code-block">
+Authorization: Bearer {refresh_token}
+    </div>
+    
+    <h4>响应示例</h4>
+    <div class="code-block">
+{
+  "code": 200,
+  "message": "Token刷新成功",
+  "data": {
+    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "expires_in": 86400
+  }
+}
+    </div>
+    
+    <h2>文件管理接口</h2>
+    
+    <h3>文件上传</h3>
+    <p><span class="method-post">POST</span> <code>/files/upload</code></p>
+    
+    <h4>请求参数（multipart/form-data）</h4>
+    <ul>
+        <li><strong>file:</strong> 文件对象（必填）</li>
+        <li><strong>category:</strong> 文件分类（可选）：documents, images, spreadsheets, code</li>
+        <li><strong>description:</strong> 文件描述（可选）</li>
+    </ul>
+    
+    <h4>响应示例</h4>
+    <div class="code-block">
+{
+  "code": 200,
+  "message": "文件上传成功",
+  "data": {
+    "file_id": "f_1234567890",
+    "filename": "项目计划书.docx",
+    "original_name": "项目计划书.docx",
+    "size": 1048576,
+    "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "category": "documents",
+    "upload_time": "2024-03-20T10:30:00Z",
+    "url": "/files/download/f_1234567890"
+  }
+}
+    </div>
+    
+    <h3>文件列表</h3>
+    <p><span class="method-get">GET</span> <code>/files</code></p>
+    
+    <h4>查询参数</h4>
+    <ul>
+        <li><strong>page:</strong> 页码（默认1）</li>
+        <li><strong>limit:</strong> 每页数量（默认20，最大100）</li>
+        <li><strong>category:</strong> 文件分类筛选</li>
+        <li><strong>keyword:</strong> 文件名关键词搜索</li>
+    </ul>
+    
+    <h4>响应示例</h4>
+    <div class="code-block">
+{
+  "code": 200,
+  "message": "获取成功",
+  "data": {
+    "total": 156,
+    "page": 1,
+    "limit": 20,
+    "files": [
+      {
+        "file_id": "f_1234567890",
+        "filename": "项目计划书.docx",
+        "original_name": "项目计划书.docx",
+        "size": 1048576,
+        "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "category": "documents",
+        "upload_time": "2024-03-20T10:30:00Z",
+        "download_count": 5
+      }
+    ]
+  }
+}
+    </div>
+    
+    <h3>文件下载</h3>
+    <p><span class="method-get">GET</span> <code>/files/download/{file_id}</code></p>
+    
+    <h4>路径参数</h4>
+    <ul>
+        <li><strong>file_id:</strong> 文件ID</li>
+    </ul>
+    
+    <h4>响应</h4>
+    <p>直接返回文件二进制流，Content-Type根据文件类型设置。</p>
+    
+    <h3>文件删除</h3>
+    <p><span class="method-delete">DELETE</span> <code>/files/{file_id}</code></p>
+    
+    <h4>路径参数</h4>
+    <ul>
+        <li><strong>file_id:</strong> 文件ID</li>
+    </ul>
+    
+    <h4>响应示例</h4>
+    <div class="code-block">
+{
+  "code": 200,
+  "message": "文件删除成功"
+}
+    </div>
+    
+    <h2>AI对话接口</h2>
+    
+    <h3>创建对话</h3>
+    <p><span class="method-post">POST</span> <code>/chat/conversations</code></p>
+    
+    <h4>请求参数</h4>
+    <div class="code-block">
+{
+  "title": "项目讨论",
+  "model": "deepseek-chat",
+  "system_prompt": "你是一个专业的项目管理助手"
+}
+    </div>
+    
+    <h4>响应示例</h4>
+    <div class="code-block">
+{
+  "code": 200,
+  "message": "对话创建成功",
+  "data": {
+    "conversation_id": "conv_1234567890",
+    "title": "项目讨论",
+    "model": "deepseek-chat",
+    "created_time": "2024-03-20T10:30:00Z",
+    "message_count": 0
+  }
+}
+    </div>
+    
+    <h3>发送消息</h3>
+    <p><span class="method-post">POST</span> <code>/chat/conversations/{conversation_id}/messages</code></p>
+    
+    <h4>请求参数</h4>
+    <div class="code-block">
+{
+  "message": "请帮我分析一下这个项目的风险点",
+  "stream": false
+}
+    </div>
+    
+    <h4>响应示例</h4>
+    <div class="code-block">
+{
+  "code": 200,
+  "message": "消息发送成功",
+  "data": {
+    "message_id": "msg_1234567890",
+    "conversation_id": "conv_1234567890",
+    "role": "assistant",
+    "content": "根据您提供的项目信息，我分析出以下几个主要风险点：\n\n1. 技术风险：新技术的不确定性...\n2. 市场风险：竞争对手的威胁...\n3. 资源风险：人力资源的短缺...",
+    "timestamp": "2024-03-20T10:31:00Z",
+    "tokens_used": 256
+  }
+}
+    </div>
+    
+    <h3>获取对话历史</h3>
+    <p><span class="method-get">GET</span> <code>/chat/conversations/{conversation_id}/messages</code></p>
+    
+    <h4>查询参数</h4>
+    <ul>
+        <li><strong>page:</strong> 页码（默认1）</li>
+        <li><strong>limit:</strong> 每页数量（默认50）</li>
+    </ul>
+    
+    <h4>响应示例</h4>
+    <div class="code-block">
+{
+  "code": 200,
+  "message": "获取成功",
+  "data": {
+    "conversation_id": "conv_1234567890",
+    "total": 10,
+    "messages": [
+      {
+        "message_id": "msg_1234567890",
+        "role": "user",
+        "content": "请帮我分析一下这个项目的风险点",
+        "timestamp": "2024-03-20T10:30:30Z"
+      },
+      {
+        "message_id": "msg_1234567891",
+        "role": "assistant",
+        "content": "根据您提供的项目信息，我分析出以下几个主要风险点...",
+        "timestamp": "2024-03-20T10:31:00Z",
+        "tokens_used": 256
+      }
+    ]
+  }
+}
+    </div>
+    
+    <h2>RAG智能问答接口</h2>
+    
+    <h3>知识库问答</h3>
+    <p><span class="method-post">POST</span> <code>/rag/query</code></p>
+    
+    <h4>请求参数</h4>
+    <div class="code-block">
+{
+  "query": "帮我找一下有关合同的文件",
+  "top_k": 5,
+  "min_similarity": 0.3,
+  "include_content": true
+}
+    </div>
+    
+    <h4>响应示例</h4>
+    <div class="code-block">
+{
+  "code": 200,
+  "message": "查询成功",
+  "data": {
+    "query": "帮我找一下有关合同的文件",
+    "answer": "根据您的查询，我找到了以下与合同相关的文件：\n\n1. 销售合同（SC-2024-001）\n- 合同总金额：50万元\n- 签订日期：2024年3月15日\n- 甲方：北京智能科技有限公司\n- 乙方：上海创新企业管理有限公司\n\n该合同包含了详细的产品信息、价格条款、付款方式等内容。",
+    "sources": [
+      {
+        "file_id": "f_1234567890",
+        "filename": "销售合同.docx",
+        "similarity": 0.85,
+        "content_snippet": "销售合同\n\n合同编号：SC-2024-001\n签订日期：2024年3月15日\n合同期限：2024年3月15日至2024年12月31日\n\n合同双方\n甲方（卖方）\n公司名称：北京智能科技有限公司...",
+        "relevance_score": 0.92
+      }
+    ],
+    "processing_time": 1.23,
+    "tokens_used": 512
+  }
+}
+    </div>
+    
+    <h3>文档索引状态</h3>
+    <p><span class="method-get">GET</span> <code>/rag/index/status</code></p>
+    
+    <h4>响应示例</h4>
+    <div class="code-block">
+{
+  "code": 200,
+  "message": "获取成功",
+  "data": {
+    "total_documents": 156,
+    "indexed_documents": 152,
+    "pending_documents": 4,
+    "failed_documents": 0,
+    "last_update": "2024-03-20T10:25:00Z",
+    "index_size": "245MB"
+  }
+}
+    </div>
+    
+    <h3>重建索引</h3>
+    <p><span class="method-post">POST</span> <code>/rag/index/rebuild</code></p>
+    
+    <h4>请求参数</h4>
+    <div class="code-block">
+{
+  "file_ids": ["f_1234567890", "f_1234567891"],
+  "force": false
+}
+    </div>
+    
+    <h4>响应示例</h4>
+    <div class="code-block">
+{
+  "code": 200,
+  "message": "索引重建任务已启动",
+  "data": {
+    "task_id": "task_1234567890",
+    "estimated_time": 300,
+    "status": "running"
+  }
+}
+    </div>
+    
+    <h2>知识图谱接口</h2>
+    
+    <h3>实体识别</h3>
+    <p><span class="method-post">POST</span> <code>/kg/entities/extract</code></p>
+    
+    <h4>请求参数</h4>
+    <div class="code-block">
+{
+  "text": "北京智能科技有限公司与上海创新企业管理有限公司签署了AI办公助手系统的销售合同，合同金额为50万元。",
+  "entity_types": ["ORGANIZATION", "MONEY", "PRODUCT"]
+}
+    </div>
+    
+    <h4>响应示例</h4>
+    <div class="code-block">
+{
+  "code": 200,
+  "message": "实体识别成功",
+  "data": {
+    "entities": [
+      {
+        "text": "北京智能科技有限公司",
+        "type": "ORGANIZATION",
+        "start": 0,
+        "end": 11,
+        "confidence": 0.95
+      },
+      {
+        "text": "上海创新企业管理有限公司",
+        "type": "ORGANIZATION",
+        "start": 12,
+        "end": 25,
+        "confidence": 0.93
+      },
+      {
+        "text": "AI办公助手系统",
+        "type": "PRODUCT",
+        "start": 28,
+        "end": 36,
+        "confidence": 0.88
+      },
+      {
+        "text": "50万元",
+        "type": "MONEY",
+        "start": 45,
+        "end": 49,
+        "confidence": 0.97
+      }
+    ],
+    "processing_time": 0.45
+  }
+}
+    </div>
+    
+    <h3>关系抽取</h3>
+    <p><span class="method-post">POST</span> <code>/kg/relations/extract</code></p>
+    
+    <h4>请求参数</h4>
+    <div class="code-block">
+{
+  "text": "张三是北京智能科技有限公司的CEO，负责公司的整体战略规划。",
+  "relation_types": ["WORK_FOR", "POSITION", "RESPONSIBLE_FOR"]
+}
+    </div>
+    
+    <h4>响应示例</h4>
+    <div class="code-block">
+{
+  "code": 200,
+  "message": "关系抽取成功",
+  "data": {
+    "relations": [
+      {
+        "subject": "张三",
+        "predicate": "WORK_FOR",
+        "object": "北京智能科技有限公司",
+        "confidence": 0.92
+      },
+      {
+        "subject": "张三",
+        "predicate": "POSITION",
+        "object": "CEO",
+        "confidence": 0.95
+      },
+      {
+        "subject": "张三",
+        "predicate": "RESPONSIBLE_FOR",
+        "object": "整体战略规划",
+        "confidence": 0.87
+      }
+    ],
+    "processing_time": 0.67
+  }
+}
+    </div>
+    
+    <h3>图谱查询</h3>
+    <p><span class="method-get">GET</span> <code>/kg/graph/query</code></p>
+    
+    <h4>查询参数</h4>
+    <ul>
+        <li><strong>entity:</strong> 实体名称</li>
+        <li><strong>relation:</strong> 关系类型</li>
+        <li><strong>depth:</strong> 查询深度（默认1，最大3）</li>
+    </ul>
+    
+    <h4>响应示例</h4>
+    <div class="code-block">
+{
+  "code": 200,
+  "message": "查询成功",
+  "data": {
+    "nodes": [
+      {
+        "id": "entity_001",
+        "label": "北京智能科技有限公司",
+        "type": "ORGANIZATION",
+        "properties": {
+          "industry": "软件开发",
+          "location": "北京",
+          "founded": "2020"
+        }
+      },
+      {
+        "id": "entity_002",
+        "label": "张三",
+        "type": "PERSON",
+        "properties": {
+          "position": "CEO",
+          "department": "管理层"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "source": "entity_002",
+        "target": "entity_001",
+        "relation": "WORK_FOR",
+        "properties": {
+          "start_date": "2020-03-01",
+          "position": "CEO"
+        }
+      }
+    ]
+  }
+}
+    </div>
+    
+    <h2>错误处理</h2>
+    
+    <h3>错误响应格式</h3>
+    <div class="code-block">
+{
+  "code": 400,
+  "message": "请求参数错误",
+  "error": "INVALID_PARAMETER",
+  "details": {
+    "field": "query",
+    "reason": "查询内容不能为空"
+  },
+  "timestamp": "2024-03-20T10:30:00Z",
+  "request_id": "req_1234567890"
+}
+    </div>
+    
+    <h3>常见错误码</h3>
+    <table border="1" style="border-collapse: collapse; width: 100%;">
+        <tr>
+            <th style="padding: 8px; background-color: #f0f0f0;">错误码</th>
+            <th style="padding: 8px; background-color: #f0f0f0;">错误类型</th>
+            <th style="padding: 8px; background-color: #f0f0f0;">说明</th>
+        </tr>
+        <tr>
+            <td style="padding: 8px;">400</td>
+            <td style="padding: 8px;">Bad Request</td>
+            <td style="padding: 8px;">请求参数错误或格式不正确</td>
+        </tr>
+        <tr>
+            <td style="padding: 8px;">401</td>
+            <td style="padding: 8px;">Unauthorized</td>
+            <td style="padding: 8px;">未授权，token无效或已过期</td>
+        </tr>
+        <tr>
+            <td style="padding: 8px;">403</td>
+            <td style="padding: 8px;">Forbidden</td>
+            <td style="padding: 8px;">权限不足，无法访问该资源</td>
+        </tr>
+        <tr>
+            <td style="padding: 8px;">404</td>
+            <td style="padding: 8px;">Not Found</td>
+            <td style="padding: 8px;">请求的资源不存在</td>
+        </tr>
+        <tr>
+            <td style="padding: 8px;">429</td>
+            <td style="padding: 8px;">Too Many Requests</td>
+            <td style="padding: 8px;">请求频率超过限制</td>
+        </tr>
+        <tr>
+            <td style="padding: 8px;">500</td>
+            <td style="padding: 8px;">Internal Server Error</td>
+            <td style="padding: 8px;">服务器内部错误</td>
+        </tr>
+    </table>
+    
+    <h2>接口限制</h2>
+    
+    <h3>请求频率限制</h3>
+    <ul>
+        <li><strong>普通用户：</strong>每分钟100次请求</li>
+        <li><strong>VIP用户：</strong>每分钟500次请求</li>
+        <li><strong>企业用户：</strong>每分钟1000次请求</li>
+    </ul>
+    
+    <h3>文件上传限制</h3>
+    <ul>
+        <li><strong>单文件大小：</strong>最大100MB</li>
+        <li><strong>支持格式：</strong>PDF, DOCX, DOC, TXT, MD, CSV, JSON, 图片格式</li>
+        <li><strong>每日上传：</strong>普通用户100个文件，VIP用户500个文件</li>
+    </ul>
+    
+    <h3>AI对话限制</h3>
+    <ul>
+        <li><strong>单次对话：</strong>最大4000个token</li>
+        <li><strong>上下文长度：</strong>最大16000个token</li>
+        <li><strong>并发对话：</strong>每用户最多10个活跃对话</li>
+    </ul>
+    
+    <h2>SDK示例</h2>
+    
+    <h3>JavaScript SDK</h3>
+    <div class="code-block">
+// 安装SDK
+npm install office-ai-sdk
+
+// 使用示例
+const OfficeAI = require('office-ai-sdk');
+
+const client = new OfficeAI({
+  apiKey: 'your-api-key',
+  baseURL: 'https://api.office-ai.com/v1'
+});
+
+// 文件上传
+const uploadResult = await client.files.upload({
+  file: fileBuffer,
+  filename: 'document.pdf',
+  category: 'documents'
+});
+
+// RAG查询
+const queryResult = await client.rag.query({
+  query: '帮我找一下合同相关的文件',
+  topK: 5
+});
+
+// AI对话
+const chatResult = await client.chat.sendMessage({
+  conversationId: 'conv_123',
+  message: '请分析这个项目的风险'
+});
+    </div>
+    
+    <h3>Python SDK</h3>
+    <div class="code-block">
+# 安装SDK
+pip install office-ai-python
+
+# 使用示例
+from office_ai import OfficeAIClient
+
+client = OfficeAIClient(
+    api_key='your-api-key',
+    base_url='https://api.office-ai.com/v1'
+)
+
+# 文件上传
+with open('document.pdf', 'rb') as f:
+    upload_result = client.files.upload(
+        file=f,
+        category='documents'
+    )
+
+# RAG查询
+query_result = client.rag.query(
+    query='帮我找一下合同相关的文件',
+    top_k=5
+)
+
+# AI对话
+chat_result = client.chat.send_message(
+    conversation_id='conv_123',
+    message='请分析这个项目的风险'
+)
+    </div>
+    
+    <h2>更新日志</h2>
+    
+    <h3>v1.2.0 (2024-03-20)</h3>
+    <ul>
+        <li>新增知识图谱接口</li>
+        <li>优化RAG查询性能</li>
+        <li>增加文件批量操作接口</li>
+        <li>修复token刷新问题</li>
+    </ul>
+    
+    <h3>v1.1.0 (2024-02-15)</h3>
+    <ul>
+        <li>新增流式对话接口</li>
+        <li>优化文件上传速度</li>
+        <li>增加更多文件格式支持</li>
+        <li>完善错误处理机制</li>
+    </ul>
+    
+    <h3>v1.0.0 (2024-01-01)</h3>
+    <ul>
+        <li>发布基础API接口</li>
+        <li>支持文件管理功能</li>
+        <li>支持AI对话功能</li>
+        <li>支持RAG智能问答</li>
+    </ul>
+    
+    <hr>
+    <p><em>如有疑问或建议，请联系技术支持：api-support@office-ai.com</em></p>
+    <p><em>API文档持续更新中，请关注最新版本。</em></p>
+</body>
+</html>

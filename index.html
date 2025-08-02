@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Office AI - 智能办公助手</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- 登录注册页面 -->
+    <div id="auth-container" class="auth-container">
+        <div class="auth-card">
+            <div class="logo">
+                <div class="logo-icon">📄</div>
+                <h1>Office AI</h1>
+            </div>
+            
+            <div class="welcome-text">
+                <h2 id="auth-title">欢迎回来</h2>
+                <p id="auth-subtitle">登录您的账户以继续使用智能办公助手</p>
+            </div>
+
+            <!-- 登录表单 -->
+            <form id="login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="login-username">用户名或邮箱</label>
+                    <input type="text" id="login-username" name="username" placeholder="请输入用户名或邮箱" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="login-password">密码</label>
+                    <input type="password" id="login-password" name="password" placeholder="请输入密码" required>
+                    <span class="password-toggle" onclick="togglePassword('login-password')">👁️</span>
+                </div>
+                
+                <div class="form-options">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="remember-me">
+                        <span class="checkmark"></span>
+                        记住我
+                    </label>
+                </div>
+                
+                <button type="submit" class="auth-btn primary">登录</button>
+                
+                <div class="auth-divider">
+                    <span>或</span>
+                </div>
+                
+                <p class="auth-switch">
+                    还没有账户？ <a href="#" onclick="switchToRegister()">立即注册</a>
+                </p>
+            </form>
+
+            <!-- 注册表单 -->
+            <form id="register-form" class="auth-form" style="display: none;">
+                <div class="form-group">
+                    <label for="register-username">用户名</label>
+                    <input type="text" id="register-username" name="username" placeholder="请输入用户名（3-20个字符）" required>
+                    <span class="input-hint">支持中英文、数字和下划线</span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-email">邮箱</label>
+                    <input type="email" id="register-email" name="email" placeholder="请输入邮箱地址" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="register-password">密码</label>
+                    <input type="password" id="register-password" name="password" placeholder="请输入密码（8-20个字符）" required>
+                    <span class="password-toggle" onclick="togglePassword('register-password')">👁️</span>
+                    <span class="input-hint">包含字母和数字</span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="confirm-password">确认密码</label>
+                    <input type="password" id="confirm-password" name="confirmPassword" placeholder="请再次输入密码" required>
+                    <span class="password-toggle" onclick="togglePassword('confirm-password')">👁️</span>
+                </div>
+                
+                <button type="submit" class="auth-btn primary">注册</button>
+                
+                <div class="auth-divider">
+                    <span>或</span>
+                </div>
+                
+                <p class="auth-switch">
+                    已有账户？ <a href="#" onclick="switchToLogin()">立即登录</a>
+                </p>
+            </form>
+        </div>
+        
+        <div class="auth-footer">
+            <p>© 2025 Office AI. 基于DeepSeek大模型的智能办公助手</p>
+        </div>
+    </div>
+
+    <!-- 主应用界面 -->
+    <div id="main-app" class="main-app" style="display: none;">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">📄</div>
+                    <span>Office AI</span>
+                </div>
+                <div class="user-info">
+                    <span id="user-name">用户名</span>
+                    <button class="logout-btn" onclick="logout()">退出</button>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <span class="nav-icon">🏠</span>
+                    <span>仪表盘</span>
+                </a>
+                <a href="#" class="nav-item" data-page="chat">
+                    <span class="nav-icon">💬</span>
+                    <span>智能对话</span>
+                </a>
+                <a href="#" class="nav-item" data-page="schedule">
+                    <span class="nav-icon">📅</span>
+                    <span>智能日程</span>
+                </a>
+                <a href="#" class="nav-item" data-page="files">
+                    <span class="nav-icon">📁</span>
+                    <span>文件管理</span>
+                
+                </a>
+
+                </a>
+                <a href="#" class="nav-item" data-page="profile">
+                    <span class="nav-icon">👤</span>
+                    <span>个人资料(开发中...)</span>
+                </a>
+            </nav>
+        </div>
+        
+        <div class="main-content">
+            <div class="content-header">
+                <h1 id="page-title">仪表盘</h1>
+                <div class="header-actions">
+                    <div class="real-time-clock" id="real-time-clock">--:--:--</div>
+                    <span class="status-indicator online">已连接</span>
+                </div>
+            </div>
+            
+            <div class="content-body">
+                <!-- 仪表盘页面 -->
+                <div id="dashboard-page" class="page-content">
+                    <div class="welcome-banner">
+                        <h2>欢迎回来，<span id="welcome-user">用户</span>！</h2>
+                        <p>今天是美好的一天，让我们开始高效的工作吧</p>
+                        <button class="cta-btn">开始对话</button>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">💬</div>
+                            <div class="stat-info">
+                                <h3 id="conversation-count">0</h3>
+                                <p>对话次数</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📄</div>
+                            <div class="stat-info">
+                                <h3 id="file-count">0</h3>
+                                <p>文件数量</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📅</div>
+                            <div class="stat-info">
+                                <h3 id="schedule-count">0</h3>
+                                <p>日程数量</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">👥</div>
+                            <div class="stat-info">
+                                <h3 id="online-users">1</h3>
+                                <p>在线用户</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🤖</div>
+                            <div class="stat-info">
+                                <h3 id="token-usage">0</h3>
+                                <p>Token使用量</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📊</div>
+                            <div class="stat-info">
+                                <h3 id="todo-count">0</h3>
+                                <p>待办事项</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-actions">
+                        <h3>快速操作</h3>
+                        <div class="action-grid">
+                            <div class="action-card" onclick="showPage('chat')" style="cursor: pointer;">
+                                <div class="action-icon">💬</div>
+                                <h4>开始对话</h4>
+                                <p>与智能AI助手开始对话</p>
+                            </div>
+                            <div class="action-card" onclick="openUploadModal()" style="cursor: pointer;">
+                                <div class="action-icon">📤</div>
+                                <h4>上传文件</h4>
+                                <p>上传文档进行智能分析</p>
+                            </div>
+                            <div class="action-card" onclick="showPage('files')" style="cursor: pointer;">
+                                <div class="action-icon">📝</div>
+                                <h4>查看文件</h4>
+                                <p>管理您的文档和知识库</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- AI智能对话页面 -->
+                <div id="chat-page" class="page-content" style="display: none;">
+                    <div class="chat-layout">
+                        <!-- 会话列表侧边栏 -->
+                        <div class="chat-sidebar">
+                            <div class="chat-sidebar-header">
+                                <h3>对话列表</h3>
+                                <button class="btn-primary btn-sm" onclick="createNewSession()">+ 新对话</button>
+                            </div>
+                            <div class="sessions-list" id="sessions-list">
+                                <!-- 会话列表将在这里动态生成 -->
+                            </div>
+                        </div>
+                        
+                        <!-- 聊天主区域 -->
+                        <div class="chat-main">
+                            <div class="chat-header">
+                                <div class="chat-info">
+                                    <h3 id="current-session-title">选择或创建新对话</h3>
+                                    <span class="chat-status online">在线</span>
+                                </div>
+                                <div class="chat-actions">
+                                    <button class="btn-secondary" onclick="clearCurrentSessionHistory()" id="clear-session-btn" disabled>清空当前对话</button>
+                                    <button class="btn-secondary" onclick="exportChatHistory()" id="export-session-btn" disabled>导出对话</button>
+                                </div>
+                            </div>
+                        
+                            <div class="chat-messages" id="chat-messages">
+                                <div class="no-session-placeholder" id="no-session-placeholder">
+                                    <div class="placeholder-icon">💬</div>
+                                    <h3>欢迎使用智能对话</h3>
+                                    <p>请选择一个对话或创建新对话开始聊天</p>
+                                    <button class="btn-primary" onclick="createNewSession()">创建新对话</button>
+                                </div>
+                            </div>
+                            
+                            <div class="chat-input-container" id="chat-input-container" style="display: none;">
+                                <div class="chat-input-wrapper">
+                                    <textarea 
+                                        id="chat-input" 
+                                        placeholder="输入您的问题或需求..." 
+                                        rows="1"
+                                        onkeydown="handleChatKeydown(event)"
+                                        oninput="autoResizeTextarea(this)"
+                                    ></textarea>
+                                    <div class="input-actions">
+                                        <button class="btn-icon" onclick="attachFile()" title="上传文件">
+                                            📎
+                                        </button>
+                                        <button class="btn-icon" onclick="toggleVoiceInput()" title="语音输入">
+                                            🎤
+                                        </button>
+                                        <button class="btn-primary" onclick="sendMessage()" id="send-btn">
+                                            发送
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="input-hints">
+                                    <span class="hint-item" onclick="insertQuickPrompt('帮我分析这个文档')">📄 文档分析</span>
+                                    <span class="hint-item" onclick="insertQuickPrompt('帮我写一份会议纪要')">📝 会议纪要</span>
+                                    <span class="hint-item" onclick="insertQuickPrompt('帮我整理数据')">📊 数据整理</span>
+                                    <span class="hint-item" onclick="insertQuickPrompt('帮我写邮件')">📧 邮件撰写</span>
+                                    <span class="hint-item rag-prompt" onclick="openRAGModal()">🤖 RAG问答</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 文件管理页面 -->
+                <div id="files-page" class="page-content" style="display: none;">
+                    <div class="files-header">
+                        <div class="files-actions">
+                            <button class="btn-primary" onclick="openUploadModal()">📤 上传文件</button>
+                            <div class="file-filters">
+                                <select id="file-category-filter" onchange="filterFilesByCategory()">
+                                    <option value="all">全部文件</option>
+                                    <option value="documents">文档类</option>
+                                    <option value="spreadsheets">表格类</option>
+                                    <option value="presentations">演示类</option>
+                                    <option value="data">数据类</option>
+                                    <option value="images">图片类</option>
+                                    <option value="others">其他类</option>
+                                </select>
+                                <input type="text" id="file-search" placeholder="搜索文件..." oninput="searchFiles()">
+                                <button class="btn-secondary" onclick="openKnowledgeSearchModal()" title="智能搜索知识库内容">🔍 智能搜索</button>
+                                <button class="btn-info" onclick="openKnowledgeManageModal()" title="知识库管理和分析">🧠 知识库管理</button>
+                            </div>
+                        </div>
+                        <div class="files-stats">
+                            <span id="files-count">共 0 个文件</span>
+                            <span id="files-size">总大小: 0 MB</span>
+                        </div>
+                    </div>
+                    
+                    <div class="files-container">
+                        <!-- 图片文件独立显示区域 -->
+                        <div class="images-section" id="images-section" style="display: none;">
+                            <div class="section-header">
+                                <h3>📷 图片文件</h3>
+                                <span class="section-count" id="images-count">0 张图片</span>
+                            </div>
+                            <div class="images-grid" id="images-grid">
+                                <!-- 图片文件将在这里显示 -->
+                            </div>
+                        </div>
+                        
+                        <!-- 其他文件显示区域 -->
+                        <div class="documents-section" id="documents-section" style="display: none;">
+                            <div class="section-header">
+                                <h3>📄 文档文件</h3>
+                                <span class="section-count" id="documents-count">0 个文档</span>
+                            </div>
+                            <div class="files-grid" id="files-grid">
+                                <!-- 非图片文件列表将在这里动态生成 -->
+                            </div>
+                        </div>
+                        
+                        <div class="files-empty" id="files-empty" style="display: none;">
+                            <div class="empty-icon">📁</div>
+                            <h3>暂无文件</h3>
+                            <p>点击上传文件开始管理您的文档</p>
+                            <button class="btn-primary" onclick="openUploadModal()">上传第一个文件</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 文件上传模态框 -->
+                <div id="upload-modal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>上传文件</h3>
+                            <button class="modal-close" onclick="closeUploadModal()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="upload-area" id="upload-area" ondrop="handleFileDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
+                                <div class="upload-icon">📤</div>
+                                <h4>拖拽文件到此处或点击选择</h4>
+                                <p>支持的文件类型：</p>
+                                <div class="supported-types">
+                                    <span class="type-tag">文档类: pdf, doc, docx, txt, rtf, html, htm</span>
+                                    <span class="type-tag">表格类: xls, xlsx, csv</span>
+                                    <span class="type-tag">演示类: ppt, pptx</span>
+                                    <span class="type-tag">数据类: json, xml, csv, sql, yaml, yml</span>
+                                    <span class="type-tag">图片类: jpg, jpeg, png, gif, bmp, webp, svg, ico</span>
+                                    <span class="type-tag">代码类: js, py, java, cpp, go, css, php, rb, swift, kt, c, h</span>
+                                </div>
+                                <input type="file" id="file-input" multiple accept=".pdf,.doc,.docx,.txt,.rtf,.html,.htm,.xls,.xlsx,.csv,.ppt,.pptx,.json,.xml,.sql,.yaml,.yml,.jpg,.jpeg,.png,.gif,.bmp,.webp,.svg,.ico,.js,.py,.java,.cpp,.go,.css,.php,.rb,.swift,.kt,.c,.h" onchange="handleFileSelect(event)" style="display: none;">
+                                <button class="btn-secondary" onclick="document.getElementById('file-input').click()">选择文件</button>
+                            </div>
+                            
+                            <div class="upload-progress" id="upload-progress" style="display: none;">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="progress-fill"></div>
+                                </div>
+                                <div class="progress-text" id="progress-text">上传中... 0%</div>
+                            </div>
+                            
+                            <div class="selected-files" id="selected-files"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn-secondary" onclick="closeUploadModal()">取消</button>
+                            <button class="btn-primary" id="upload-btn" onclick="uploadFiles()" disabled>上传文件</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 文件详情模态框 -->
+                <div id="file-detail-modal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 id="file-detail-title">文件详情</h3>
+                            <button class="modal-close" onclick="closeFileDetailModal()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="file-detail-layout">
+                                <div class="file-detail-info" id="file-detail-info">
+                                    <!-- 文件详情将在这里显示 -->
+                                </div>
+                                <div class="file-preview-container" id="file-preview-container">
+                                    <div class="preview-header">
+                                        <h4>文件预览</h4>
+                                        <div class="preview-controls">
+                                            <button class="btn-icon" onclick="togglePreviewFullscreen()" title="全屏预览">⛶</button>
+                                        </div>
+                                    </div>
+                                    <div class="file-preview" id="file-preview">
+                                        <div class="preview-placeholder">
+                                            <div class="placeholder-icon">👁️</div>
+                                            <p>选择文件查看预览</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn-secondary" onclick="closeFileDetailModal()">关闭</button>
+                            <button class="btn-primary" id="download-file-btn" onclick="downloadFile()">下载文件</button>
+                            <button class="btn-danger" id="delete-file-btn" onclick="deleteFile()">删除文件</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 知识库搜索模态框 -->
+                <div id="knowledge-search-modal" class="modal" style="display: none;">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>🔍 智能搜索知识库</h3>
+                            <button class="modal-close" onclick="closeKnowledgeSearchModal()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="knowledge-search-form">
+                                <div class="search-input-group">
+                                    <input type="text" id="knowledge-search-input" placeholder="输入您要搜索的内容，例如：项目计划、会议纪要、技术文档等..." onkeydown="handleKnowledgeSearchKeydown(event)">
+                                    <button class="btn-primary" onclick="performKnowledgeSearch()" id="knowledge-search-btn">搜索</button>
+                                </div>
+                                <div class="search-options">
+                                    <label>
+                                        <select id="knowledge-file-type">
+                                            <option value="all">所有文件类型</option>
+                                            <option value="documents">文档类</option>
+                                            <option value="spreadsheets">表格类</option>
+                                            <option value="presentations">演示类</option>
+                                            <option value="data">数据类</option>
+                                            <option value="images">图片类</option>
+                                            <option value="others">其他类</option>
+                                        </select>
+                                    </label>
+                                    <label>
+                                        搜索结果数量：
+                                        <select id="knowledge-search-limit">
+                                            <option value="5">5个</option>
+                                            <option value="10" selected>10个</option>
+                                            <option value="20">20个</option>
+                                        </select>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="knowledge-search-results" id="knowledge-search-results" style="display: none;">
+                                <div class="search-results-header">
+                                    <h4>搜索结果</h4>
+                                    <span class="results-count" id="results-count">找到 0 个相关结果</span>
+                                </div>
+                                <div class="search-results-list" id="search-results-list">
+                                    <!-- 搜索结果将在这里显示 -->
+                                </div>
+                            </div>
+                            
+                            <div class="knowledge-search-empty" id="knowledge-search-empty" style="display: none;">
+                                <div class="empty-icon">🔍</div>
+                                <h4>未找到相关内容</h4>
+                                <p>请尝试使用不同的关键词或检查文件是否已上传</p>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn-secondary" onclick="closeKnowledgeSearchModal()">关闭</button>
+                            <button class="btn-primary" onclick="startChatWithResults()" id="chat-with-results-btn" style="display: none;">基于结果开始对话</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 知识库管理模态框 -->
+                <div id="knowledge-manage-modal" class="modal" style="display: none;">
+                    <div class="modal-content knowledge-manage-modal">
+                        <div class="modal-header">
+                            <h3>🧠 知识库管理</h3>
+                            <button class="modal-close" onclick="closeKnowledgeManageModal()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="knowledge-tabs">
+                                <div class="tab-buttons">
+                                    <button class="tab-btn active" onclick="switchKnowledgeTab('analyze')">📊 文档分析</button>
+                                    <button class="tab-btn" onclick="switchKnowledgeTab('graph')">🕸️ 知识图谱</button>
+                                    <button class="tab-btn" onclick="switchKnowledgeTab('batch')">⚡ 批量处理</button>
+                                </div>
+                                
+                                <!-- 文档分析标签页 -->
+                                <div id="analyze-tab" class="tab-content active">
+                                    <div class="analyze-section">
+                                        <h4>📄 单文档分析</h4>
+                                        <div class="file-selector">
+                                            <select id="analyze-file-select">
+                                                <option value="">选择要分析的文件...</option>
+                                            </select>
+                                            <button class="btn-primary" onclick="analyzeSelectedFile()">开始分析</button>
+                                        </div>
+                                        
+                                        <div id="analyze-results" class="analyze-results" style="display: none;">
+                                            <div class="analysis-summary">
+                                                <h5>📋 文档摘要</h5>
+                                                <div id="document-summary" class="summary-content"></div>
+                                            </div>
+                                            
+                                            <div class="analysis-tags">
+                                                <h5>🏷️ 智能标签</h5>
+                                                <div id="document-tags" class="tags-container"></div>
+                                            </div>
+                                            
+                                            <div class="analysis-stats">
+                                                <h5>📊 文档统计</h5>
+                                                <div id="document-stats" class="stats-grid"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 知识图谱标签页 -->
+                                <div id="graph-tab" class="tab-content">
+                                    <div class="graph-section">
+                                        <div class="graph-controls">
+                                            <h4>🕸️ 知识图谱可视化</h4>
+                                            <div class="graph-options">
+                                                <label>
+                                                    包含文件类型：
+                                                    <select id="graph-categories" multiple>
+                                                        <option value="documents">文档类</option>
+                                                        <option value="spreadsheets">表格类</option>
+                                                        <option value="presentations">演示类</option>
+                                                        <option value="data">数据类</option>
+                                                        <option value="images">图片类</option>
+                                                        <option value="others">其他类</option>
+                                                    </select>
+                                                </label>
+                                                <label>
+                                                    最小连接数：
+                                                    <input type="number" id="min-connections" value="2" min="1" max="10">
+                                                </label>
+                                                <button class="btn-primary" onclick="generateKnowledgeGraph()">生成图谱</button>
+                                            </div>
+                                        </div>
+                                        
+                                        <div id="knowledge-graph-container" class="graph-container" style="display: none;">
+                                            <div class="graph-stats">
+                                                <div class="stat-item">
+                                                    <span class="stat-label">节点数量：</span>
+                                                    <span id="graph-nodes-count">0</span>
+                                                </div>
+                                                <div class="stat-item">
+                                                    <span class="stat-label">连接数量：</span>
+                                                    <span id="graph-edges-count">0</span>
+                                                </div>
+                                                <div class="stat-item">
+                                                    <span class="stat-label">平均连接：</span>
+                                                    <span id="graph-avg-connections">0</span>
+                                                </div>
+                                            </div>
+                                            <div id="knowledge-graph-viz" class="graph-visualization">
+                                                <!-- 知识图谱可视化将在这里显示 -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 批量处理标签页 -->
+                                <div id="batch-tab" class="tab-content">
+                                    <div class="batch-section">
+                                        <h4>⚡ 批量文档处理</h4>
+                                        <div class="batch-options">
+                                            <label>
+                                                处理文件数量限制：
+                                                <select id="batch-limit">
+                                                    <option value="20">20个文件</option>
+                                                    <option value="50" selected>50个文件</option>
+                                                    <option value="100">100个文件</option>
+                                                </select>
+                                            </label>
+                                            <button class="btn-primary" onclick="startBatchAnalysis()">开始批量分析</button>
+                                        </div>
+                                        
+                                        <div id="batch-progress" class="batch-progress" style="display: none;">
+                                            <div class="progress-info">
+                                                <h5>处理进度</h5>
+                                                <div class="progress-stats">
+                                                    <span>已处理: <span id="batch-processed">0</span></span>
+                                                    <span>错误: <span id="batch-errors">0</span></span>
+                                                    <span>跳过: <span id="batch-skipped">0</span></span>
+                                                </div>
+                                            </div>
+                                            <div class="progress-bar">
+                                                <div id="batch-progress-fill" class="progress-fill"></div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div id="batch-results" class="batch-results" style="display: none;">
+                                            <h5>📋 处理结果</h5>
+                                            <div id="batch-results-list" class="results-list"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn-secondary" onclick="closeKnowledgeManageModal()">关闭</button>
+                            <button class="btn-success" onclick="exportKnowledgeData()" id="export-knowledge-btn">导出数据</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- RAG问答模态框 -->
+                <div id="rag-modal" class="modal" style="display: none;">
+                    <div class="modal-content rag-modal">
+                        <div class="modal-header">
+                            <h3>🤖 RAG智能问答</h3>
+                            <button class="modal-close" onclick="closeRAGModal()">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="rag-tabs">
+                                <div class="tab-buttons">
+                                    <button class="tab-btn active" onclick="switchRAGTab('ask')">💬 智能问答</button>
+                                    <button class="tab-btn" onclick="switchRAGTab('status')">📊 系统状态</button>
+                                </div>
+                                
+                                <!-- 智能问答标签页 -->
+                                <div id="ask-tab" class="tab-content active">
+                                    <div class="rag-ask-section">
+                                        <h4>📝 向您的文档提问</h4>
+                                        <div class="rag-question-form">
+                                            <div class="question-input-group">
+                                                <textarea id="rag-question-input" placeholder="请输入您的问题，例如：\n- 总结一下项目的主要内容\n- 分析文档中的关键数据\n- 对比不同方案的优缺点\n- 提取重要的时间节点" rows="3"></textarea>
+                                                <button class="btn-primary" onclick="askRAGQuestion()" id="rag-ask-btn">提问</button>
+                                            </div>
+                                            
+                                            <div class="rag-options">
+                                                <div class="option-group">
+                                                    <label>文件范围：</label>
+                                                    <select id="rag-file-scope">
+                                                        <option value="all">所有文件</option>
+                                                        <option value="recent">最近上传的文件</option>
+                                                        <option value="category">按分类筛选</option>
+                                                        <option value="specific">指定文件</option>
+                                                    </select>
+                                                </div>
+                                                
+                                                <div class="option-group" id="category-filter" style="display: none;">
+                                                    <label>文件分类：</label>
+                                                    <select id="rag-category-filter">
+                                                        <option value="documents">文档类</option>
+                                                        <option value="spreadsheets">表格类</option>
+                                                        <option value="presentations">演示类</option>
+                                                        <option value="data">数据类</option>
+                                                        <option value="others">其他类</option>
+                                                    </select>
+                                                </div>
+                                                
+                                                <div class="option-group" id="file-selector" style="display: none;">
+                                                    <label>选择文件：</label>
+                                                    <select id="rag-specific-files" multiple>
+                                                        <!-- 文件选项将动态加载 -->
+                                                    </select>
+                                                </div>
+                                                
+                                                <div class="option-group">
+                                                    <label>检索数量：</label>
+                                                    <select id="rag-top-k">
+                                                        <option value="3" selected>3个文档</option>
+                                                        <option value="5">5个文档</option>
+                                                        <option value="10">10个文档</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div id="rag-answer-container" class="rag-answer-container" style="display: none;">
+                                            <div class="answer-header">
+                                                <h5>🤖 AI回答</h5>
+                                                <div class="answer-actions">
+                                                    <button class="btn-icon" onclick="copyRAGAnswer()" title="复制回答">📋</button>
+                                                    <button class="btn-icon" onclick="exportRAGAnswer()" title="导出回答">💾</button>
+                                                </div>
+                                            </div>
+                                            <div id="rag-answer" class="rag-answer"></div>
+                                            
+                                            <div id="rag-sources" class="rag-sources" style="display: none;">
+                                                <h6>📚 参考文档</h6>
+                                                <div id="rag-sources-list" class="sources-list"></div>
+                                            </div>
+                                            
+                                            <div id="rag-stats" class="rag-stats" style="display: none;">
+                                                <h6>📊 检索统计</h6>
+                                                <div id="rag-stats-content" class="stats-content"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 系统状态标签页 -->
+                                <div id="status-tab" class="tab-content">
+                                    <div class="rag-status-section">
+                                        <h4>📊 RAG系统状态</h4>
+                                        
+                                        <div id="rag-system-status" class="system-status">
+                                            <div class="status-loading">
+                                                <div class="loading-spinner"></div>
+                                                <p>正在检查系统状态...</p>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="status-actions">
+                                            <button class="btn-secondary" onclick="refreshRAGStatus()">🔄 刷新状态</button>
+                                            <button class="btn-info" onclick="testRAGSystem()">🧪 测试系统</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn-secondary" onclick="closeRAGModal()">关闭</button>
+                            <button class="btn-primary" onclick="openRAGHelp()">📖 使用帮助</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 智能日程页面 -->
+                <div id="schedule-page" class="page-content" style="display: none;">
+                    <div class="schedule-header">
+                        <div class="schedule-actions">
+                            <button class="btn-primary" onclick="openCreateEventModal()">📅 创建日程</button>
+                            <button class="btn-secondary" onclick="openImportCalendarModal()">📥 导入日历</button>
+                            <div class="schedule-filters">
+                                <select id="schedule-view-filter" onchange="changeScheduleView()">
+                                    <option value="month">月视图</option>
+                                    <option value="week">周视图</option>
+                                    <option value="day">日视图</option>
+                                    <option value="agenda">议程视图</option>
+                                </select>
+                                <input type="text" id="schedule-search" placeholder="搜索日程..." oninput="searchSchedule()">
+                                <button class="btn-info" onclick="openAIScheduleModal()" title="AI智能日程助手">🤖 AI助手</button>
+                            </div>
+                        </div>
+                        <div class="schedule-stats">
+                            <span id="schedule-count">今日 0 个日程</span>
+                            <span id="schedule-upcoming">即将到来 0 个</span>
+                        </div>
+                    </div>
+                    
+                    <div class="schedule-container">
+                        <!-- 日历视图 -->
+                        <div class="calendar-view" id="calendar-view">
+                            <div class="calendar-header">
+                                <div class="calendar-nav">
+                                    <button class="btn-icon" onclick="previousPeriod()" title="上一个周期">‹</button>
+                                    <h3 id="calendar-title">2025年1月</h3>
+                                    <button class="btn-icon" onclick="nextPeriod()" title="下一个周期">›</button>
+                                </div>
+                                <div class="calendar-actions">
+                                    <button class="btn-secondary" onclick="goToToday()">今天</button>
+                                </div>
+                            </div>
+                            
+                            <div class="calendar-grid" id="calendar-grid">
+                                <!-- 日历网格将在这里动态生成 -->
+                            </div>
+                        </div>
+                        
+                        <!-- 议程视图 -->
+                        <div class="agenda-view" id="agenda-view" style="display: none;">
+                            <div class="agenda-list" id="agenda-list">
+                                <!-- 议程列表将在这里动态生成 -->
+                            </div>
+                        </div>
+                        
+                        <div class="schedule-empty" id="schedule-empty" style="display: none;">
+                            <div class="empty-icon">📅</div>
+                            <h3>暂无日程安排</h3>
+                            <p>点击创建日程开始管理您的时间</p>
+                            <button class="btn-primary" onclick="openCreateEventModal()">创建第一个日程</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="profile-page" class="page-content" style="display: none;">
+                    <div class="profile-container">
+                        <div class="profile-header">
+                            <div class="profile-avatar">
+                                <img id="profile-avatar-img" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIiByeD0iNTAiIGZpbGw9IiM0Qzc5RkYiLz4KPHN2ZyB4PSIyNSIgeT0iMjAiIHdpZHRoPSI1MCIgaGVpZ2h0PSI2MCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJ3aGl0ZSI+CjxwYXRoIGQ9Ik0xMiAyQzEzLjEgMiAxNCAyLjkgMTQgNEMxNCA1LjEgMTMuMSA2IDEyIDZDMTAuOSA2IDEwIDUuMSAxMCA0QzEwIDIuOSAxMC45IDIgMTIgMlpNMjEgOVYyMkgxNVYxNi41SDlWMjJIM1Y5QzMgNy45IDMuOSA3IDUgN0g5LjVDMTAuNSA3IDExLjQgNy40IDEyIDhDMTIuNiA3LjQgMTMuNSA3IDE0LjUgN0gxOUMyMC4xIDcgMjEgNy45IDIxIDlaIi8+Cjwvc3ZnPgo8L3N2Zz4K" alt="头像">
+                                <button class="change-avatar-btn" onclick="changeAvatar()">📷</button>
+                            </div>
+                            <div class="profile-info">
+                                <h2 id="profile-name">用户名</h2>
+                                <p id="profile-email">user@example.com</p>
+                                <span class="profile-badge">高级用户</span>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-stats">
+                            <div class="stat-item">
+                                <div class="stat-number" id="total-events">0</div>
+                                <div class="stat-label">总日程</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number" id="completed-events">0</div>
+                                <div class="stat-label">已完成</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number" id="active-days">0</div>
+                                <div class="stat-label">活跃天数</div>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-form">
+                            <h3>📝 个人信息</h3>
+                            <form id="profile-form">
+                                <div class="form-group">
+                                    <label for="profile-username">用户名</label>
+                                    <input type="text" id="profile-username" value="用户名" placeholder="请输入用户名">
+                                </div>
+                                <div class="form-group">
+                                    <label for="profile-email-input">邮箱</label>
+                                    <input type="email" id="profile-email-input" value="user@example.com" placeholder="请输入邮箱">
+                                </div>
+                                <div class="form-group">
+                                    <label for="profile-phone">手机号</label>
+                                    <input type="tel" id="profile-phone" placeholder="请输入手机号">
+                                </div>
+                                <div class="form-group">
+                                    <label for="profile-bio">个人简介</label>
+                                    <textarea id="profile-bio" rows="3" placeholder="介绍一下自己..."></textarea>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <div class="profile-settings">
+                            <h3>⚙️ 偏好设置</h3>
+                            <div class="setting-item">
+                                <label>主题模式</label>
+                                <select id="theme-select">
+                                    <option value="light">浅色模式</option>
+                                    <option value="dark">深色模式</option>
+                                    <option value="auto">跟随系统</option>
+                                </select>
+                            </div>
+                            <div class="setting-item">
+                                <label>默认提醒时间</label>
+                                <select id="default-reminder">
+                                    <option value="5">5分钟前</option>
+                                    <option value="15" selected>15分钟前</option>
+                                    <option value="30">30分钟前</option>
+                                    <option value="60">1小时前</option>
+                                </select>
+                            </div>
+                            <div class="setting-item">
+                                <label>工作时间</label>
+                                <div class="time-range">
+                                    <input type="time" id="work-start" value="09:00">
+                                    <span>至</span>
+                                    <input type="time" id="work-end" value="18:00">
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <label>
+                                    <input type="checkbox" id="weekend-work" checked>
+                                    周末工作提醒
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <label>
+                                    <input type="checkbox" id="email-notifications" checked>
+                                    邮件通知
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="profile-actions">
+                            <button class="btn-primary" onclick="saveProfile()">💾 保存设置</button>
+                            <button class="btn-secondary" onclick="resetProfile()">🔄 重置</button>
+                            <button class="btn-danger" onclick="exportUserData()">📤 导出数据</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 创建日程模态框 -->
+    <div id="create-event-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📅 创建日程</h3>
+                <button class="modal-close" onclick="closeCreateEventModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="create-event-form">
+                    <div class="form-group">
+                        <label for="event-title">日程标题 *</label>
+                        <input type="text" id="event-title" name="title" placeholder="输入日程标题" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="event-description">描述</label>
+                        <textarea id="event-description" name="description" placeholder="输入日程描述" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="event-start-date">开始日期 *</label>
+                            <input type="date" id="event-start-date" name="startDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="event-start-time">开始时间</label>
+                            <input type="time" id="event-start-time" name="startTime">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="event-end-date">结束日期</label>
+                            <input type="date" id="event-end-date" name="endDate">
+                        </div>
+                        <div class="form-group">
+                            <label for="event-end-time">结束时间</label>
+                            <input type="time" id="event-end-time" name="endTime">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="event-category">分类</label>
+                            <select id="event-category" name="category">
+                                <option value="work">工作</option>
+                                <option value="personal">个人</option>
+                                <option value="meeting">会议</option>
+                                <option value="appointment">约会</option>
+                                <option value="reminder">提醒</option>
+                                <option value="other">其他</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="event-priority">优先级</label>
+                            <select id="event-priority" name="priority">
+                                <option value="low">低</option>
+                                <option value="medium" selected>中</option>
+                                <option value="high">高</option>
+                                <option value="urgent">紧急</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="event-location">地点</label>
+                        <input type="text" id="event-location" name="location" placeholder="输入地点">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="event-reminder">提醒时间</label>
+                        <select id="event-reminder" name="reminderMinutes">
+                            <option value="0">不提醒</option>
+                            <option value="5">5分钟前</option>
+                            <option value="15" selected>15分钟前</option>
+                            <option value="30">30分钟前</option>
+                            <option value="60">1小时前</option>
+                            <option value="1440">1天前</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="event-all-day" name="allDay" onchange="toggleAllDay()">
+                            全天事件
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeCreateEventModal()">取消</button>
+                        <button class="btn-primary" onclick="createScheduleEvent()">创建日程</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI智能日程助手模态框 -->
+    <div id="ai-schedule-modal" class="modal" style="display: none;">
+        <div class="modal-content ai-schedule-modal">
+            <div class="modal-header">
+                <h3>🤖 AI智能日程助手</h3>
+                <button class="modal-close" onclick="closeAIScheduleModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="ai-schedule-tabs">
+                    <div class="tab-buttons">
+                        <button class="tab-btn active" onclick="switchAITab('create')">📝 智能创建</button>
+                        <button class="tab-btn" onclick="switchAITab('analyze')">📊 日程分析</button>
+                        <button class="tab-btn" onclick="switchAITab('suggest')">💡 智能建议</button>
+                    </div>
+                    
+                    <!-- 智能创建标签页 -->
+                    <div id="ai-create-tab" class="tab-content active">
+                        <div class="ai-create-section">
+                            <h4>📝 自然语言创建日程</h4>
+                            <p class="ai-hint">用自然语言描述您的日程，AI将自动解析并创建</p>
+                            
+                            <div class="ai-input-group">
+                                <textarea id="ai-schedule-input" placeholder="例如：明天下午2点和张总开会讨论项目进展，地点在会议室A，提醒我提前15分钟准备" rows="4"></textarea>
+                                <button class="btn-primary" onclick="parseScheduleWithAI()" id="ai-parse-btn">🤖 AI解析</button>
+                            </div>
+                            
+                            <div class="ai-examples">
+                                <h5>💡 示例：</h5>
+                                <div class="example-item" onclick="fillAIExample(this)">
+                                    "下周一上午9点半体检，地点在市中心医院"
+                                </div>
+                                <div class="example-item" onclick="fillAIExample(this)">
+                                    "每周三晚上7点瑜伽课，持续2个月"
+                                </div>
+                                <div class="example-item" onclick="fillAIExample(this)">
+                                    "明天提醒我给妈妈打电话"
+                                </div>
+                            </div>
+                            
+                            <div id="ai-parsed-result" class="ai-parsed-result" style="display: none;">
+                                <h5>🎯 AI解析结果：</h5>
+                                <div id="ai-parsed-content" class="parsed-content"></div>
+                                <div class="ai-actions">
+                                    <button class="btn-secondary" onclick="editParsedSchedule()">✏️ 编辑</button>
+                                    <button class="btn-success" onclick="confirmParsedSchedule()">✅ 确认创建</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 日程分析标签页 -->
+                    <div id="ai-analyze-tab" class="tab-content">
+                        <div class="ai-analyze-section">
+                            <h4>📊 智能日程分析</h4>
+                            <div class="analyze-options">
+                                <button class="btn-info" onclick="analyzeSchedulePattern()">📈 分析日程模式</button>
+                                <button class="btn-info" onclick="analyzeTimeUsage()">⏰ 时间使用分析</button>
+                                <button class="btn-info" onclick="analyzeProductivity()">🎯 效率分析</button>
+                            </div>
+                            
+                            <div id="ai-analysis-result" class="ai-analysis-result" style="display: none;">
+                                <div id="analysis-content" class="analysis-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 智能建议标签页 -->
+                    <div id="ai-suggest-tab" class="tab-content">
+                        <div class="ai-suggest-section">
+                            <h4>💡 智能建议</h4>
+                            <div class="suggest-options">
+                                <button class="btn-warning" onclick="getSuggestions('optimization')">⚡ 日程优化建议</button>
+                                <button class="btn-warning" onclick="getSuggestions('conflicts')">⚠️ 冲突检测</button>
+                                <button class="btn-warning" onclick="getSuggestions('balance')">⚖️ 工作生活平衡</button>
+                            </div>
+                            
+                            <div id="ai-suggestions-result" class="ai-suggestions-result" style="display: none;">
+                                <div id="suggestions-content" class="suggestions-content"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeAIScheduleModal()">关闭</button>
+                <button class="btn-info" onclick="openAIHelp()">📖 使用帮助</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 日程详情模态框 -->
+    <div id="event-detail-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="event-detail-title">📅 日程详情</h3>
+                <button class="modal-close" onclick="closeEventDetailModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div id="event-detail-content" class="event-detail-content">
+                    <!-- 日程详情将在这里显示 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeEventDetailModal()">关闭</button>
+                <button class="btn-warning" onclick="editCurrentEvent()">✏️ 编辑</button>
+                <button class="btn-danger" onclick="deleteCurrentEvent()">🗑️ 删除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 消息提示 -->
+    <div id="message-toast" class="message-toast"></div>
+
+    <!-- 日程提醒弹窗 -->
+    <div id="schedule-reminder-modal" class="modal schedule-reminder-modal" style="display: none;">
+        <div class="modal-content reminder-content">
+            <div class="modal-header reminder-header">
+                <h3>📅 日程提醒</h3>
+                <button class="modal-close" onclick="closeReminderModal()">&times;</button>
+            </div>
+            <div class="modal-body reminder-body">
+                <div id="reminder-content" class="reminder-details">
+                    <!-- 提醒内容将在这里显示 -->
+                </div>
+            </div>
+            <div class="modal-footer reminder-footer">
+                <button class="btn-secondary" onclick="snoozeReminder(5)">⏰ 5分钟后提醒</button>
+                <button class="btn-warning" onclick="snoozeReminder(15)">⏰ 15分钟后提醒</button>
+                <button class="btn-success" onclick="markAsCompleted()">✅ 标记完成</button>
+                <button class="btn-primary" onclick="closeReminderModal()">知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
